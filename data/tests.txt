@@ -1,0 +1,5 @@
+Blood Test is used to analyze blood samples for medical diagnostics.
+Urine Test is used to detect infections and metabolic disorders.
+COVID PCR Test is used to detect SARS-CoV-2 infection.
+
+Each test must follow strict laboratory quality standards.

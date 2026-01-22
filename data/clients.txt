@@ -1,0 +1,14 @@
+ClientA is a hospital located in Paris.
+ClientA has requested the following laboratory tests:
+- Blood Test
+- Urine Test
+
+The priority level for ClientA is high.
+The assigned technician for ClientA is Alice.
+
+ClientB is a private clinic located in Lyon.
+ClientB has requested the following laboratory tests:
+- COVID PCR Test
+
+The priority level for ClientB is medium.
+The assigned technician for ClientB is Bob.

@@ -1,0 +1,7 @@
+Alice is a senior laboratory technician.
+Alice is specializes in blood and urine analysis.
+Alice is certified for high-priority laboratory tests.
+
+Bob is a laboratory technician.
+Bob is specializes in molecular diagnostics.
+Bob is certified to perform COVID PCR tests.
