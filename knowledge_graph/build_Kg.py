@@ -30,10 +30,13 @@ def parse_clients(clients_text: str) -> list[dict]:
       ...
     ]
     """
-    blocks = re.split(r"\n\s*\n", clients_text.strip())
+    # Découpe le texte en blocs par client (ClientA, ClientB, ...)
+    blocks = re.split(r"(?=^Client\w+\s+is\s+)", clients_text.strip(), flags=re.MULTILINE)
+    blocks = [b.strip() for b in blocks if b.strip()]
+
     out = []
 
-    #usage REGEX pour extraire les infos
+    #Usage Regex pour extraire les infos
     for b in blocks:
         # Nom du client
         m_client = re.match(r"^(Client\w+)\s", b.strip())
@@ -45,13 +48,23 @@ def parse_clients(clients_text: str) -> list[dict]:
         m_loc = re.search(r"located in ([A-Za-zÀ-ÿ\- ]+)\.", b)
         location = m_loc.group(1).strip() if m_loc else None
 
-        # Priority
-        m_prio = re.search(r"priority level .*? is (\w+)", b, flags=re.IGNORECASE)
+       
+        # Priority (spécifique au client)
+        m_prio = re.search(
+            rf"The priority level for {re.escape(client)} is (\w+)\.",
+            b,
+            flags=re.IGNORECASE
+        )
         priority = m_prio.group(1).lower() if m_prio else ""
 
-        # Technician
-        m_tech = re.search(r"assigned technician.*?is\s+(\w+)", b, flags=re.IGNORECASE)
+        # Technician assigné (spécifique au client)    
+        m_tech = re.search(
+            rf"The assigned technician for {re.escape(client)} is (\w+)\.",
+            b,
+            flags=re.IGNORECASE
+        )
         technician = m_tech.group(1).strip() if m_tech else ""
+
 
 
         # Tests (lignes en "- TestName")
@@ -70,16 +83,17 @@ def parse_clients(clients_text: str) -> list[dict]:
 
 
 def parse_technicians(tech_text: str) -> dict[str, dict]:
-   
     blocks = re.split(r"\n\s*\n", tech_text.strip())
     techs = {}
 
     for b in blocks:
-        m = re.match(r"^(\w+)\s+is\s+a\s+laboratory technician\.", b.strip(), flags=re.IGNORECASE)
-        if not m:
-            # ton fichier technicians.txt : "Alice is a laboratory technician."
-            m = re.match(r"^(\w+)\s+is\s+a\s+laboratory technician", b.strip(), flags=re.IGNORECASE)
+        first_line = b.strip().splitlines()[0].strip()
 
+        m = re.match(
+            r"^(\w+)\s+is\s+a\s+.*laboratory technician\.",
+            first_line,
+            flags=re.IGNORECASE
+        )
         if not m:
             continue
 
@@ -92,7 +106,7 @@ def parse_technicians(tech_text: str) -> dict[str, dict]:
 def build_graph(clients: list[dict], techs: dict[str, dict]) -> nx.DiGraph:
     G = nx.DiGraph()
     
-    # Ajouter tous les techniciens connus depuis technicians.txt
+    # Ajouter tous les techniciens déclarés (depuis technicians.txt)
     for tech_name in techs.keys():
         G.add_node(tech_name, type="technician")
 
@@ -111,7 +125,7 @@ def build_graph(clients: list[dict], techs: dict[str, dict]) -> nx.DiGraph:
     for c in clients:
         client = c["client"]
 
-        # Client  requires_test -> Test
+        # Client -> requires_test -> Test
         for test in c["tests"]:
             G.add_edge(client, test, rel="requires_test")
 
@@ -119,20 +133,7 @@ def build_graph(clients: list[dict], techs: dict[str, dict]) -> nx.DiGraph:
         if c["technician"]:
             tech = c["technician"]
             G.add_edge(client, tech, rel="assigned_to")
-        """if c["technician"]:
-            G.add_edge(client, c["technician"], rel="assigned_to")"""
 
-
-    for tech_name, info in techs.items():
-        raw = info["raw"].lower()
-        for test_node in [n for n, d in G.nodes(data=True) if d.get("type") == "test"]:
-            # 
-            if "blood" in test_node.lower() and "blood" in raw:
-                G.add_edge(tech_name, test_node, rel="can_perform")
-            if "urine" in test_node.lower() and "urine" in raw:
-                G.add_edge(tech_name, test_node, rel="can_perform")
-            if "pcr" in test_node.lower() and ("pcr" in raw or "covid" in raw):
-                G.add_edge(tech_name, test_node, rel="can_perform")
 
     return G
 
@@ -143,16 +144,16 @@ def sanitize_graph_for_graphml(G: nx.DiGraph) -> None:
         for k, v in list(attrs.items()):
             if v is None:
                 attrs[k] = ""  
+
     for u, v, attrs in G.edges(data=True):
         for k, val in list(attrs.items()):
             if val is None:
-                attrs[k] = ""  
+                attrs[k] = "" 
 
 
 def export_graph(G: nx.DiGraph) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # GraphML
     try:
         sanitize_graph_for_graphml(G)
         nx.write_graphml(G, OUT_GRAPHML)

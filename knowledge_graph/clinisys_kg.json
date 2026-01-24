@@ -1,6 +1,10 @@
 {
   "nodes": [
     {
+      "id": "Alice",
+      "type": "technician"
+    },
+    {
       "id": "Bob",
       "type": "technician"
     },
@@ -8,7 +12,7 @@
       "id": "ClientA",
       "type": "client",
       "location": "Paris",
-      "priority": ""
+      "priority": "high"
     },
     {
       "id": "Blood Test",
@@ -22,7 +26,7 @@
       "id": "ClientB",
       "type": "client",
       "location": "Lyon",
-      "priority": ""
+      "priority": "medium"
     },
     {
       "id": "COVID PCR Test",
@@ -30,11 +34,6 @@
     }
   ],
   "edges": [
-    {
-      "source": "Bob",
-      "target": "COVID PCR Test",
-      "rel": "can_perform"
-    },
     {
       "source": "ClientA",
       "target": "Blood Test",
@@ -46,9 +45,19 @@
       "rel": "requires_test"
     },
     {
+      "source": "ClientA",
+      "target": "Alice",
+      "rel": "assigned_to"
+    },
+    {
       "source": "ClientB",
       "target": "COVID PCR Test",
       "rel": "requires_test"
+    },
+    {
+      "source": "ClientB",
+      "target": "Bob",
+      "rel": "assigned_to"
     }
   ]
 }
