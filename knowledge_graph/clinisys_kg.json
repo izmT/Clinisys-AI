@@ -1,0 +1,54 @@
+{
+  "nodes": [
+    {
+      "id": "Bob",
+      "type": "technician"
+    },
+    {
+      "id": "ClientA",
+      "type": "client",
+      "location": "Paris",
+      "priority": ""
+    },
+    {
+      "id": "Blood Test",
+      "type": "test"
+    },
+    {
+      "id": "Urine Test",
+      "type": "test"
+    },
+    {
+      "id": "ClientB",
+      "type": "client",
+      "location": "Lyon",
+      "priority": ""
+    },
+    {
+      "id": "COVID PCR Test",
+      "type": "test"
+    }
+  ],
+  "edges": [
+    {
+      "source": "Bob",
+      "target": "COVID PCR Test",
+      "rel": "can_perform"
+    },
+    {
+      "source": "ClientA",
+      "target": "Blood Test",
+      "rel": "requires_test"
+    },
+    {
+      "source": "ClientA",
+      "target": "Urine Test",
+      "rel": "requires_test"
+    },
+    {
+      "source": "ClientB",
+      "target": "COVID PCR Test",
+      "rel": "requires_test"
+    }
+  ]
+}

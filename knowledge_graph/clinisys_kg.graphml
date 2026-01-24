@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd"><key id="d3" for="edge" attr.name="rel" attr.type="string"/>
+<key id="d2" for="node" attr.name="priority" attr.type="string"/>
+<key id="d1" for="node" attr.name="location" attr.type="string"/>
+<key id="d0" for="node" attr.name="type" attr.type="string"/>
+<graph edgedefault="directed"><node id="Bob">
+  <data key="d0">technician</data>
+</node>
+<node id="ClientA">
+  <data key="d0">client</data>
+  <data key="d1">Paris</data>
+  <data key="d2"></data>
+</node>
+<node id="Blood Test">
+  <data key="d0">test</data>
+</node>
+<node id="Urine Test">
+  <data key="d0">test</data>
+</node>
+<node id="ClientB">
+  <data key="d0">client</data>
+  <data key="d1">Lyon</data>
+  <data key="d2"></data>
+</node>
+<node id="COVID PCR Test">
+  <data key="d0">test</data>
+</node>
+<edge source="Bob" target="COVID PCR Test">
+  <data key="d3">can_perform</data>
+</edge>
+<edge source="ClientA" target="Blood Test">
+  <data key="d3">requires_test</data>
+</edge>
+<edge source="ClientA" target="Urine Test">
+  <data key="d3">requires_test</data>
+</edge>
+<edge source="ClientB" target="COVID PCR Test">
+  <data key="d3">requires_test</data>
+</edge>
+</graph></graphml>
