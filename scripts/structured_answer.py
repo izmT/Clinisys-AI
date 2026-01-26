@@ -7,7 +7,12 @@ from langchain_community.vectorstores import FAISS
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-EMB_DIR = PROJECT_ROOT / "embeddings" / "faiss_index"
+EMB_DIR = PROJECT_ROOT / "embeddings" / "faiss_index" # Path to the FAISS index directory
+
+
+# -----------------------------------------
+# Filtering and extraction utilities
+# -----------------------------------------
 
 
 def filter_by_keyword(docs, keyword: str):
@@ -19,10 +24,12 @@ def extract_tests_for_client(text: str, client_name: str):
     return [l.strip("- ").strip() for l in lines if "Test" in l]
 
 
+
 def main():
     query = "Which tests does ClientA need?"
     entity = "ClientA"
 
+    
     embeddings = HuggingFaceEmbeddings(
         model_name="sentence-transformers/all-MiniLM-L6-v2"
     )
@@ -35,7 +42,7 @@ def main():
 
     docs = vs.similarity_search(query, k=5)
 
-    # 1) Filtrage par entité
+    # 1) Filtering by keyword ( entity name )
     filtered_docs = filter_by_keyword(docs, entity)
 
     if not filtered_docs:
@@ -45,7 +52,7 @@ def main():
     # 2) Extraction
     tests = extract_tests_for_client(filtered_docs[0].page_content, entity)
 
-    # 3) Affichage structuré
+    # 3) Print structured answer
     print("\nANSWER:")
     print(f"{entity} requires the following laboratory tests:")
     for t in tests:
