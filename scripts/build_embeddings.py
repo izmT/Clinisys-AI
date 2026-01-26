@@ -10,20 +10,20 @@ from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 
 
-# Racine du projet = parent du dossier scripts
+# Root paths 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data"
 OUT_DIR = PROJECT_ROOT / "embeddings" / "faiss_index"
 
 
 def load_txt_documents(data_dir: Path) -> list[Document]:
-    """Charge tous les .txt et les convertit en Documents LangChain."""
+    """Charge all .txt files and converts them to LangChain Documents."""
     if not data_dir.exists():
-        raise FileNotFoundError(f"Dossier introuvable: {data_dir}")
+        raise FileNotFoundError(f"Infoundable data directory: {data_dir}")
 
     paths = sorted(data_dir.glob("*.txt"))
     if not paths:
-        raise FileNotFoundError(f"Aucun fichier .txt trouvé dans: {data_dir}")
+        raise FileNotFoundError(f"No file .txt found in: {data_dir}")
 
     docs: list[Document] = []
     for p in paths:
@@ -33,7 +33,7 @@ def load_txt_documents(data_dir: Path) -> list[Document]:
 
 
 def main() -> None:
-    # 1) Charger les documents
+    # 1) load documents from .txt files
     docs = load_txt_documents(DATA_DIR)
     print("Loaded:", [d.metadata["source"] for d in docs])
 
@@ -50,13 +50,18 @@ def main() -> None:
         model_name="sentence-transformers/all-MiniLM-L6-v2"
     )
     
-    # 4) Construire l'index FAISS
+    # 4) Construction of the FAISS vector store
     vector_store = FAISS.from_documents(chunks, embeddings)
 
-    # 5) Sauvegarder l'index
+    # 5) Save the FAISS index 
     OUT_DIR.parent.mkdir(parents=True, exist_ok=True)
     vector_store.save_local(str(OUT_DIR))
     print("Saved FAISS to:", OUT_DIR)
     
+    
+# --------------
+# Entry point
+# --------------
+
 if __name__ == "__main__":
     main()
