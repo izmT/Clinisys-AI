@@ -35,6 +35,21 @@
   ],
   "edges": [
     {
+      "source": "Alice",
+      "target": "Blood Test",
+      "rel": "can_perform"
+    },
+    {
+      "source": "Alice",
+      "target": "Urine Test",
+      "rel": "can_perform"
+    },
+    {
+      "source": "Bob",
+      "target": "COVID PCR Test",
+      "rel": "can_perform"
+    },
+    {
       "source": "ClientA",
       "target": "Blood Test",
       "rel": "requires_test"

@@ -1,4 +1,7 @@
 # knowledge_graph/build_kg.py
+
+#Builds a knowledge graph from text files
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -23,22 +26,22 @@ def read_txt(filename: str) -> str:
 
 def parse_clients(clients_text: str) -> list[dict]:
     """
-    Extrait une structure:
+    Extract a structure:
     [
       {"client": "ClientA", "location":"Paris", "priority":"high",
        "tests":["Blood Test","Urine Test"], "technician":"Alice"},
       ...
     ]
     """
-    # Découpe le texte en blocs par client (ClientA, ClientB, ...)
+    # Cut into blocks per client ( ClientX , .....)
     blocks = re.split(r"(?=^Client\w+\s+is\s+)", clients_text.strip(), flags=re.MULTILINE)
     blocks = [b.strip() for b in blocks if b.strip()]
 
     out = []
 
-    #Usage Regex pour extraire les infos
+    #Use of Regex to extract client info
     for b in blocks:
-        # Nom du client
+        # Name client
         m_client = re.match(r"^(Client\w+)\s", b.strip())
         if not m_client:
             continue
@@ -46,10 +49,10 @@ def parse_clients(clients_text: str) -> list[dict]:
 
         # Localisation
         m_loc = re.search(r"located in ([A-Za-zÀ-ÿ\- ]+)\.", b)
-        location = m_loc.group(1).strip() if m_loc else None
+        location = m_loc.group(1).strip() if m_loc else ""
 
        
-        # Priority (spécifique au client)
+        # Priority (specific to client)
         m_prio = re.search(
             rf"The priority level for {re.escape(client)} is (\w+)\.",
             b,
@@ -57,7 +60,7 @@ def parse_clients(clients_text: str) -> list[dict]:
         )
         priority = m_prio.group(1).lower() if m_prio else ""
 
-        # Technician assigné (spécifique au client)    
+        # Technician assigned (specific to client)    
         m_tech = re.search(
             rf"The assigned technician for {re.escape(client)} is (\w+)\.",
             b,
@@ -67,7 +70,7 @@ def parse_clients(clients_text: str) -> list[dict]:
 
 
 
-        # Tests (lignes en "- TestName")
+        # Tests ( lines starting with "-    " )
         tests = re.findall(r"^\-\s*(.+?)\s*$", b, flags=re.MULTILINE)
         tests = [t.strip() for t in tests]
 
@@ -106,7 +109,7 @@ def parse_technicians(tech_text: str) -> dict[str, dict]:
 def build_graph(clients: list[dict], techs: dict[str, dict]) -> nx.DiGraph:
     G = nx.DiGraph()
     
-    # Ajouter tous les techniciens déclarés (depuis technicians.txt)
+    # Add technician nodes from technicians.txt
     for tech_name in techs.keys():
         G.add_node(tech_name, type="technician")
 
@@ -125,21 +128,39 @@ def build_graph(clients: list[dict], techs: dict[str, dict]) -> nx.DiGraph:
     for c in clients:
         client = c["client"]
 
-        # Client -> requires_test -> Test
+        # Client => requires_test =>Test
         for test in c["tests"]:
             G.add_edge(client, test, rel="requires_test")
 
-        # Client -> assigned_to -> Technician
+        # Client =>assigned_to => Technician
         if c["technician"]:
             tech = c["technician"]
             G.add_edge(client, tech, rel="assigned_to")
 
 
+    # technician skills from text (simple heuristic)
+    # Example: "specialized in blood and urine tests"
+    # We'll link technician => can_perform => test if keywords match
+    
+    for tech_name, info in techs.items():
+        raw = info["raw"].lower()
+        for test_node in [n for n, d in G.nodes(data=True) if d.get("type") == "test"]:
+            # naive match: blood/urine/pcr
+            if "blood" in test_node.lower() and "blood" in raw:
+                G.add_edge(tech_name, test_node, rel="can_perform")
+            if "urine" in test_node.lower() and "urine" in raw:
+                G.add_edge(tech_name, test_node, rel="can_perform")
+            if "pcr" in test_node.lower() and ("pcr" in raw or "covid" in raw):
+                G.add_edge(tech_name, test_node, rel="can_perform")
+                
+
     return G
 
 
 def sanitize_graph_for_graphml(G: nx.DiGraph) -> None:
-    # Nettoie les attributs nodes/edges pour éviter None
+    """Sanitize the graph to be compatible with GraphML format"""    
+
+    # Clean attributes nodes/edges to avoid None values
     for n, attrs in G.nodes(data=True):
         for k, v in list(attrs.items()):
             if v is None:
@@ -152,8 +173,11 @@ def sanitize_graph_for_graphml(G: nx.DiGraph) -> None:
 
 
 def export_graph(G: nx.DiGraph) -> None:
+    """Export the graph to GraphML and JSON formats"""
+    
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    # GraphML export
     try:
         sanitize_graph_for_graphml(G)
         nx.write_graphml(G, OUT_GRAPHML)
@@ -161,7 +185,7 @@ def export_graph(G: nx.DiGraph) -> None:
         print(f" GraphML export skipped: {e}")
 
 
-    # JSON simple pour debug / web
+    # JSON simple format for easy inspection
     data = {
         "nodes": [{"id": n, **G.nodes[n]} for n in G.nodes],
         "edges": [{"source": u, "target": v, **G.edges[u, v]} for u, v in G.edges],

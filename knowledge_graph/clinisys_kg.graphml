@@ -28,6 +28,15 @@
 <node id="COVID PCR Test">
   <data key="d0">test</data>
 </node>
+<edge source="Alice" target="Blood Test">
+  <data key="d3">can_perform</data>
+</edge>
+<edge source="Alice" target="Urine Test">
+  <data key="d3">can_perform</data>
+</edge>
+<edge source="Bob" target="COVID PCR Test">
+  <data key="d3">can_perform</data>
+</edge>
 <edge source="ClientA" target="Blood Test">
   <data key="d3">requires_test</data>
 </edge>
