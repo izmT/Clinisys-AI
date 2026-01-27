@@ -37,7 +37,7 @@ def main() -> None:
     docs = load_txt_documents(DATA_DIR)
     print("Loaded:", [d.metadata["source"] for d in docs])
 
-    # 2) Chunking (découpage en morceaux cohérents)
+    # 2) Chunking (Cutting into smaller pieces for better embedding)
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=500,     # taille d'un chunk
         chunk_overlap=80,   # chevauchement pour garder le contexte

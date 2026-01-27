@@ -1,4 +1,8 @@
 # scripts/structured_answer.py
+
+"""This script represents an early structured approach based solely on semantic retrieval.
+Its limitations motivated the introduction of a Knowledge Graph as a deterministic reasoning layer."""
+
 from pathlib import Path
 
 from langchain_huggingface import HuggingFaceEmbeddings

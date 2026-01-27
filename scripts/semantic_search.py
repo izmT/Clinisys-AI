@@ -1,11 +1,12 @@
 # scripts/semantic_search.py
-# Teste la recherche sémantique avec l'index FAISS
+#Test the semantic search with the FAISS index
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
-from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
+#from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
 
 
