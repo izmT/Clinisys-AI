@@ -1,0 +1,19 @@
+name: clinisys_ai
+channels:
+  - conda-forge
+defaults:
+  - python=3.10
+  - pip
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - numpy
+      - requests
+      - faiss-cpu
+      - sentence-transformers
+      - langchain
+      - langchain-community
+      - langchain-huggingface
+      - networkx
+      - regex

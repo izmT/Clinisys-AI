@@ -1,0 +1,18 @@
+# Core numerical & utilities
+numpy
+requests
+
+# Vector search (RAG)
+faiss-cpu
+sentence-transformers
+
+# LangChain ecosystem (RAG + embeddings)
+langchain
+langchain-community
+langchain-huggingface
+
+# Knowledge Graph
+networkx
+
+# Optional but recommended (parsing / robustness)
+regex
