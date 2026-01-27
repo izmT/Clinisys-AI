@@ -146,10 +146,13 @@ python scripts/rag_hybrid.py "Which tests does ClientA need?" --mode llm --model
 
 ```bash
 Which tests does ClientA need?
+```
 ```bash
 Who is the technician assigned to ClientB?
+```
 ```bash
 Which clients have high priority?
+```
 ```bash
 Who can perform COVID PCR Test?
 ```
